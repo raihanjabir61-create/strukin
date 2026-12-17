@@ -6,9 +6,9 @@ import { api, formatRupiah, getToken } from "@/services/api";
 import type { CategoryBreakdownItem, DashboardSummary } from "@/types";
 
 export default function ReportsPage() {
-  const now = new Date();
-  const [month, setMonth] = useState(now.getMonth() + 1);
-  const [year, setYear] = useState(now.getFullYear());
+  const [mounted, setMounted] = useState(false);
+  const [month, setMonth] = useState(12);
+  const [year, setYear] = useState(2026);
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [byCategory, setByCategory] = useState<CategoryBreakdownItem[]>([]);
   const [recent, setRecent] = useState<
@@ -44,8 +44,16 @@ export default function ReportsPage() {
   }
 
   useEffect(() => {
+    const now = new Date();
+    setMonth(now.getMonth() + 1);
+    setYear(now.getFullYear());
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
     loadReport(month, year);
-  }, [month, year]);
+  }, [month, year, mounted]);
 
   return (
     <div className="space-y-6">
@@ -55,27 +63,29 @@ export default function ReportsPage() {
           <p className="text-sm text-slate-500">Ringkasan pengeluaran berdasarkan bulan dan tahun.</p>
         </div>
 
-        <div className="flex gap-2">
-          <select
-            value={month}
-            onChange={(e) => setMonth(Number(e.target.value))}
-            className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
-          >
-            {Array.from({ length: 12 }, (_, idx) => idx + 1).map((m) => (
-              <option key={m} value={m}>
-                Bulan {m}
-              </option>
-            ))}
-          </select>
-          <input
-            type="number"
-            min={2020}
-            max={2100}
-            value={year}
-            onChange={(e) => setYear(Number(e.target.value))}
-            className="w-24 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
-          />
-        </div>
+        {mounted && (
+          <div className="flex gap-2">
+            <select
+              value={month}
+              onChange={(e) => setMonth(Number(e.target.value))}
+              className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+            >
+              {Array.from({ length: 12 }, (_, idx) => idx + 1).map((m) => (
+                <option key={m} value={m}>
+                  Bulan {m}
+                </option>
+              ))}
+            </select>
+            <input
+              type="number"
+              min={2020}
+              max={2100}
+              value={year}
+              onChange={(e) => setYear(Number(e.target.value))}
+              className="w-24 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+            />
+          </div>
+        )}
       </div>
 
       {error && (
