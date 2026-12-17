@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Calendar } from "lucide-react";
 import { api, formatRupiah, getToken } from "@/services/api";
 import type { CategoryBreakdownItem, DashboardSummary } from "@/types";
+import { BentoSurface, SkeletonBlock } from "@/components/MotionPrimitives";
 
 export default function ReportsPage() {
   const [mounted, setMounted] = useState(false);
@@ -57,18 +59,23 @@ export default function ReportsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Laporan Pengeluaran Periode</h1>
-          <p className="text-sm text-slate-500">Ringkasan pengeluaran berdasarkan bulan dan tahun.</p>
+          <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
+            Laporan Pengeluaran Periode
+          </h1>
+          <p className="mt-1 text-sm text-zinc-500">
+            Ringkasan pengeluaran berdasarkan bulan dan tahun terpilih.
+          </p>
         </div>
 
         {mounted && (
-          <div className="flex gap-2">
+          <div className="flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-white p-1.5 shadow-sm">
+            <Calendar className="ml-2 h-4 w-4 text-zinc-400" strokeWidth={1.75} />
             <select
               value={month}
               onChange={(e) => setMonth(Number(e.target.value))}
-              className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+              className="rounded-xl bg-transparent px-2.5 py-1.5 text-sm font-medium text-zinc-800 outline-none"
             >
               {Array.from({ length: 12 }, (_, idx) => idx + 1).map((m) => (
                 <option key={m} value={m}>
@@ -82,75 +89,106 @@ export default function ReportsPage() {
               max={2100}
               value={year}
               onChange={(e) => setYear(Number(e.target.value))}
-              className="w-24 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+              className="font-mono-num w-20 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-sm font-medium outline-none"
             />
           </div>
         )}
       </div>
 
       {error && (
-        <div className="rounded-md bg-red-50 p-3 text-sm text-red-700">
-          {error}{" "}
-          <Link href="/login" className="font-semibold underline">
-            Masuk di sini
-          </Link>
+        <BentoSurface className="border-red-200/80 bg-red-50/80 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-red-800">
+            <span>{error}</span>
+            <Link href="/login" className="font-semibold underline">
+              Masuk di sini
+            </Link>
+          </div>
+        </BentoSurface>
+      )}
+
+      {loading && (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <SkeletonBlock className="h-36 lg:col-span-7" />
+          <SkeletonBlock className="h-36 lg:col-span-5" />
+          <SkeletonBlock className="h-64 lg:col-span-12" />
         </div>
       )}
-      {loading && <p className="text-sm text-slate-500">Memuat laporan...</p>}
 
       {summary && !loading && (
-        <>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div className="rounded-xl border border-slate-200 bg-white p-5">
-              <p className="text-xs uppercase text-slate-500">Total Periode</p>
-              <p className="mt-2 text-2xl font-bold">{formatRupiah(summary.total_expense)}</p>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-5">
-              <p className="text-xs uppercase text-slate-500">Jumlah Transaksi</p>
-              <p className="mt-2 text-2xl font-bold">{summary.transaction_count}</p>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-5">
-              <p className="text-xs uppercase text-slate-500">Rata-Rata</p>
-              <p className="mt-2 text-2xl font-bold">{formatRupiah(summary.average_expense)}</p>
-            </div>
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <BentoSurface className="lg:col-span-7" delay={0.04}>
+              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                Total Periode ({month}/{year})
+              </p>
+              <p className="font-mono-num mt-3 text-4xl font-bold tracking-tight text-zinc-900">
+                {formatRupiah(summary.total_expense)}
+              </p>
+            </BentoSurface>
+
+            <BentoSurface className="flex items-center justify-between lg:col-span-5" delay={0.08}>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                  Transaksi
+                </p>
+                <p className="font-mono-num mt-1 text-3xl font-bold text-zinc-900">
+                  {summary.transaction_count}
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                  Rata-Rata
+                </p>
+                <p className="font-mono-num mt-1 text-xl font-bold text-zinc-900">
+                  {formatRupiah(summary.average_expense)}
+                </p>
+              </div>
+            </BentoSurface>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2">
-            <div className="rounded-xl border border-slate-200 bg-white p-5">
-              <h2 className="text-base font-semibold">Breakdown per Kategori</h2>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <BentoSurface className="lg:col-span-5" delay={0.12}>
+              <h2 className="text-base font-semibold text-zinc-900">Breakdown per Kategori</h2>
               {byCategory.length === 0 ? (
-                <p className="mt-3 text-sm text-slate-500">Tidak ada transaksi pada periode ini.</p>
+                <p className="mt-4 text-sm text-zinc-500">Tidak ada transaksi pada periode ini.</p>
               ) : (
-                <ul className="mt-3 space-y-2 text-sm">
+                <ul className="mt-4 divide-y divide-slate-100 text-sm">
                   {byCategory.map((c) => (
-                    <li key={c.category_id} className="flex justify-between">
-                      <span>{c.category_name}</span>
-                      <span className="font-semibold">{formatRupiah(c.total_amount)}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-
-            <div className="rounded-xl border border-slate-200 bg-white p-5">
-              <h2 className="text-base font-semibold">Daftar Transaksi Periode Ini</h2>
-              {recent.length === 0 ? (
-                <p className="mt-3 text-sm text-slate-500">Kosong.</p>
-              ) : (
-                <ul className="mt-3 space-y-2 text-sm">
-                  {recent.map((r) => (
-                    <li key={r.id} className="flex justify-between">
-                      <span>
-                        {r.transaction_date} — {r.store_name}
+                    <li key={c.category_id} className="flex justify-between py-2.5">
+                      <span className="text-zinc-700">{c.category_name}</span>
+                      <span className="font-mono-num font-semibold text-zinc-900">
+                        {formatRupiah(c.total_amount)}
                       </span>
-                      <span className="font-semibold">{formatRupiah(r.total_amount)}</span>
                     </li>
                   ))}
                 </ul>
               )}
-            </div>
+            </BentoSurface>
+
+            <BentoSurface className="lg:col-span-7" delay={0.16}>
+              <h2 className="text-base font-semibold text-zinc-900">Daftar Transaksi Periode Ini</h2>
+              {recent.length === 0 ? (
+                <p className="mt-4 text-sm text-zinc-500">Kosong pada periode terpilih.</p>
+              ) : (
+                <ul className="mt-4 divide-y divide-slate-100 text-sm">
+                  {recent.map((r) => (
+                    <li key={r.id} className="flex items-center justify-between py-2.5">
+                      <div>
+                        <span className="font-medium text-zinc-900">{r.store_name}</span>
+                        <span className="font-mono-num ml-2 text-xs text-zinc-500">
+                          {r.transaction_date}
+                        </span>
+                      </div>
+                      <span className="font-mono-num font-semibold text-zinc-900">
+                        {formatRupiah(r.total_amount)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </BentoSurface>
           </div>
-        </>
+        </div>
       )}
     </div>
   );

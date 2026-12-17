@@ -2,8 +2,11 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { ArrowLeft, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { api, formatRupiah } from "@/services/api";
 import type { Category, Transaction } from "@/types";
+import { BentoSurface, MagneticButton, SkeletonBlock } from "@/components/MotionPrimitives";
 
 export default function TransactionDetailPage() {
   const params = useParams<{ id: string }>();
@@ -17,6 +20,7 @@ export default function TransactionDetailPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [savedNotice, setSavedNotice] = useState<string | null>(null);
 
   useEffect(() => {
     async function load() {
@@ -44,6 +48,7 @@ export default function TransactionDetailPage() {
     e.preventDefault();
     setSaving(true);
     setError(null);
+    setSavedNotice(null);
     try {
       const updated = await api.updateTransaction(params.id, {
         store_name: storeName,
@@ -52,7 +57,7 @@ export default function TransactionDetailPage() {
         notes,
       });
       setTx(updated);
-      alert("Transaksi berhasil diperbarui.");
+      setSavedNotice("Perubahan transaksi berhasil disimpan.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal memperbarui transaksi.");
     } finally {
@@ -70,96 +75,144 @@ export default function TransactionDetailPage() {
     }
   }
 
-  if (loading) return <p className="text-sm text-slate-500">Memuat detail transaksi...</p>;
-  if (error && !tx) return <div className="rounded-md bg-red-50 p-4 text-sm text-red-700">{error}</div>;
+  if (loading) return <SkeletonBlock className="h-80 w-full" />;
+  if (error && !tx) {
+    return (
+      <div className="rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
+        {error}
+      </div>
+    );
+  }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-slate-900">Detail Transaksi #{tx?.id}</h1>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-1">
+          <Link
+            href="/transactions"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-900"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Kembali ke Transaksi</span>
+          </Link>
+          <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
+            Detail Transaksi <span className="font-mono-num text-zinc-400">#{tx?.id}</span>
+          </h1>
+        </div>
+
         <button
           onClick={handleDelete}
-          className="rounded-md border border-red-300 px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50"
+          className="inline-flex items-center gap-1.5 rounded-2xl border border-red-200 bg-white px-4 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 active:scale-[0.98]"
         >
-          Hapus Transaksi
+          <Trash2 className="h-3.5 w-3.5" />
+          <span>Hapus Transaksi</span>
         </button>
       </div>
 
-      {error && <div className="rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</div>}
-
-      <form onSubmit={handleUpdate} className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className="block text-sm font-medium text-slate-700">Nama Toko</label>
-            <input
-              type="text"
-              required
-              value={storeName}
-              onChange={(e) => setStoreName(e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-700">Tanggal</label>
-            <input
-              type="date"
-              required
-              value={txDate}
-              onChange={(e) => setTxDate(e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-700">Kategori</label>
-            <select
-              value={categoryId}
-              onChange={(e) => setCategoryId(Number(e.target.value))}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-            >
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-700">Catatan</label>
-            <input
-              type="text"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
+      {error && (
+        <div className="rounded-2xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-700">
+          {error}
         </div>
-
-        <button
-          type="submit"
-          disabled={saving}
-          className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
-        >
-          {saving ? "Menyimpan..." : "Simpan Perubahan"}
-        </button>
-      </form>
-
-      <div className="rounded-xl border border-slate-200 bg-white p-5">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold text-slate-900">Rincian Item</h2>
-          <span className="text-base font-bold text-slate-900">
-            Total: {formatRupiah(tx?.total_amount || 0)}
-          </span>
+      )}
+      {savedNotice && (
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-800">
+          {savedNotice}
         </div>
-        <ul className="mt-3 divide-y divide-slate-100 text-sm">
-          {tx?.items.map((item, i) => (
-            <li key={item.id ?? i} className="flex justify-between py-2">
-              <span>
-                {item.item_name} ({item.quantity} x {formatRupiah(item.unit_price)})
-              </span>
-              <span className="font-medium">{formatRupiah(item.subtotal || 0)}</span>
-            </li>
-          ))}
-        </ul>
+      )}
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <BentoSurface className="lg:col-span-7" delay={0.04}>
+          <form onSubmit={handleUpdate} className="space-y-5">
+            <h2 className="text-base font-semibold text-zinc-900">Informasi Transaksi</h2>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-2">
+                <label className="text-xs font-semibold uppercase tracking-wider text-zinc-600">
+                  Nama Toko
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={storeName}
+                  onChange={(e) => setStoreName(e.target.value)}
+                  className="rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-emerald-500"
+                />
+              </div>
+              <div className="flex flex-col gap-2">
+                <label className="text-xs font-semibold uppercase tracking-wider text-zinc-600">
+                  Tanggal
+                </label>
+                <input
+                  type="date"
+                  required
+                  value={txDate}
+                  onChange={(e) => setTxDate(e.target.value)}
+                  className="font-mono-num rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-emerald-500"
+                />
+              </div>
+              <div className="flex flex-col gap-2">
+                <label className="text-xs font-semibold uppercase tracking-wider text-zinc-600">
+                  Kategori
+                </label>
+                <select
+                  value={categoryId}
+                  onChange={(e) => setCategoryId(Number(e.target.value))}
+                  className="rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-emerald-500"
+                >
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex flex-col gap-2">
+                <label className="text-xs font-semibold uppercase tracking-wider text-zinc-600">
+                  Catatan
+                </label>
+                <input
+                  type="text"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  className="rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-emerald-500"
+                />
+              </div>
+            </div>
+
+            <MagneticButton>
+              <button
+                type="submit"
+                disabled={saving}
+                className="rounded-2xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50 active:scale-[0.98]"
+              >
+                {saving ? "Menyimpan..." : "Simpan Perubahan"}
+              </button>
+            </MagneticButton>
+          </form>
+        </BentoSurface>
+
+        <BentoSurface className="lg:col-span-5" delay={0.08}>
+          <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+            <h2 className="text-base font-semibold text-zinc-900">Rincian Item</h2>
+            <span className="font-mono-num text-lg font-bold text-zinc-900">
+              {formatRupiah(tx?.total_amount || 0)}
+            </span>
+          </div>
+          <ul className="mt-4 divide-y divide-slate-100 text-sm">
+            {tx?.items.map((item, i) => (
+              <li key={item.id ?? i} className="flex items-center justify-between py-3">
+                <div className="pr-3">
+                  <p className="font-medium text-zinc-800">{item.item_name}</p>
+                  <p className="font-mono-num text-xs text-zinc-500">
+                    {item.quantity} x {formatRupiah(item.unit_price)}
+                  </p>
+                </div>
+                <span className="font-mono-num font-semibold text-zinc-900">
+                  {formatRupiah(item.subtotal || 0)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </BentoSurface>
       </div>
     </div>
   );

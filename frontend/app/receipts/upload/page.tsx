@@ -2,7 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { motion } from "framer-motion";
+import { CheckCircle2, FileImage, ScanLine, UploadCloud } from "lucide-react";
 import { api } from "@/services/api";
+import { BentoSurface, MagneticButton, SPRING_PHYSICS } from "@/components/MotionPrimitives";
 
 export default function UploadReceiptPage() {
   const router = useRouter();
@@ -29,42 +32,102 @@ export default function UploadReceiptPage() {
   }
 
   return (
-    <div className="mx-auto max-w-xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h1 className="text-xl font-bold text-slate-900">Upload & Scan Foto Struk</h1>
-      <p className="mt-1 text-sm text-slate-500">
-        Sistem akan membaca teks struk dengan OCR, mengekstraksi item, dan mengevaluasi hasil
-        sebelum Anda periksa.
-      </p>
+    <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+      <div className="space-y-4 lg:col-span-5">
+        <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+          <ScanLine className="h-3.5 w-3.5" strokeWidth={2} />
+          Pipeline OCR + AI Evaluator
+        </span>
+        <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
+          Upload & Pindai Foto Struk
+        </h1>
+        <p className="text-sm leading-relaxed text-zinc-600 max-w-[55ch]">
+          Sistem meluruskan perspektif kertas struk secara otomatis, membaca daftar barang dan harga,
+          lalu menyiapkan formulir koreksi sebelum data disimpan ke database.
+        </p>
 
-      {error && (
-        <div className="mt-4 rounded-md bg-red-50 p-3 text-sm text-red-700" role="alert">
-          {error}
-        </div>
-      )}
+        <ul className="space-y-2.5 pt-2 text-sm text-zinc-600">
+          <li className="flex items-center gap-2.5">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" strokeWidth={2} />
+            <span>Mendukung format JPG, JPEG, dan PNG (maks. 5 MB)</span>
+          </li>
+          <li className="flex items-center gap-2.5">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" strokeWidth={2} />
+            <span>Deteksi otomatis item, kuantitas, diskon, dan total struk</span>
+          </li>
+          <li className="flex items-center gap-2.5">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" strokeWidth={2} />
+            <span>Kontrol penuh untuk memeriksa & mengoreksi sebelum simpan</span>
+          </li>
+        </ul>
+      </div>
 
-      <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-        <div className="rounded-lg border-2 border-dashed border-slate-300 p-6 text-center">
-          <input
-            type="file"
-            accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-            onChange={(e) => setFile(e.target.files?.[0] || null)}
-            className="mx-auto block text-sm text-slate-600"
-          />
+      <BentoSurface className="lg:col-span-7" delay={0.06}>
+        {error && (
+          <motion.div
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={SPRING_PHYSICS}
+            className="mb-5 rounded-2xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-700"
+            role="alert"
+          >
+            {error}
+          </motion.div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <label className="group flex cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed border-slate-300 bg-slate-50/60 p-10 text-center transition hover:border-emerald-500 hover:bg-emerald-50/30">
+            <motion.div
+              whileHover={{ scale: 1.06 }}
+              transition={SPRING_PHYSICS}
+              className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-emerald-600 shadow-sm border border-slate-200/70"
+            >
+              <UploadCloud className="h-6 w-6" strokeWidth={1.75} />
+            </motion.div>
+            <span className="text-sm font-semibold text-zinc-800">
+              Klik untuk memilih foto struk belanja
+            </span>
+            <span className="mt-1 text-xs text-zinc-500">
+              Pastikan seluruh bagian kertas struk terlihat jelas di dalam foto
+            </span>
+            <input
+              type="file"
+              accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+              onChange={(e) => setFile(e.target.files?.[0] || null)}
+              className="sr-only"
+            />
+          </label>
+
           {file && (
-            <p className="mt-2 text-xs text-emerald-700">
-              File dipilih: {file.name} ({Math.round(file.size / 1024)} KB)
-            </p>
+            <motion.div
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={SPRING_PHYSICS}
+              className="flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-sm"
+            >
+              <div className="flex items-center gap-2.5 text-emerald-900">
+                <FileImage className="h-4 w-4 shrink-0 text-emerald-700" strokeWidth={1.75} />
+                <span className="font-medium truncate max-w-[260px]">{file.name}</span>
+              </div>
+              <span className="font-mono-num text-xs font-semibold text-emerald-700">
+                {Math.round(file.size / 1024)} KB
+              </span>
+            </motion.div>
           )}
-        </div>
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full rounded-md bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
-        >
-          {loading ? "Memproses OCR & AI..." : "Upload & Ekstraksi Struk"}
-        </button>
-      </form>
+          <div className="flex justify-end">
+            <MagneticButton className="w-full sm:w-auto">
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full rounded-2xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-50 active:scale-[0.98]"
+              >
+                {loading ? "Memproses OCR & Ekstraksi..." : "Upload & Ekstraksi Struk"}
+              </button>
+            </MagneticButton>
+          </div>
+        </form>
+      </BentoSurface>
     </div>
   );
 }

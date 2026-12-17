@@ -1,7 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { io, Socket } from "socket.io-client";
+import { Radio, Users } from "lucide-react";
+import {
+  BentoSurface,
+  LivePulseDot,
+  SPRING_PHYSICS,
+} from "@/components/MotionPrimitives";
 
 interface MonitoringMessage {
   event: string;
@@ -50,52 +57,77 @@ export default function MonitoringPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Real-Time Monitoring (Socket.IO)</h1>
-        <p className="text-sm text-slate-500">
-          Terhubung ke server WebSocket Node.js ({WS_URL}) dengan pembaruan otomatis tiap 5 detik.
+      <div className="space-y-1">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-700">
+          <LivePulseDot active={connected} />
+          <span>Node.js + Socket.IO</span>
+        </div>
+        <h1 className="text-3xl font-bold tracking-tight text-zinc-900">Real-Time Monitoring</h1>
+        <p className="text-sm text-zinc-500">
+          Terhubung ke server WebSocket <span className="font-mono-num">{WS_URL}</span> dengan
+          pembaruan otomatis setiap 5 detik.
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <p className="text-xs uppercase text-slate-500">Status Koneksi</p>
-          <p
-            className={`mt-2 text-lg font-bold ${
-              connected ? "text-emerald-600" : "text-red-600"
-            }`}
-          >
-            {connected ? "Terhubung (Online)" : "Terputus (Offline)"}
-          </p>
-        </div>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <BentoSurface className="flex items-center justify-between lg:col-span-5" delay={0.04}>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              Status Koneksi
+            </p>
+            <p
+              className={`mt-2 text-xl font-bold ${
+                connected ? "text-emerald-700" : "text-red-600"
+              }`}
+            >
+              {connected ? "Terhubung (Online)" : "Terputus (Offline)"}
+            </p>
+            <p className="font-mono-num mt-1 text-xs text-zinc-400">
+              Update: {lastTimestamp}
+            </p>
+          </div>
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
+            <Radio className="h-5 w-5" strokeWidth={1.75} />
+          </div>
+        </BentoSurface>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <p className="text-xs uppercase text-slate-500">Klien Online</p>
-          <p className="mt-2 text-2xl font-bold text-slate-900">{onlineCount}</p>
-        </div>
-
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <p className="text-xs uppercase text-slate-500">Timestamp Terakhir</p>
-          <p className="mt-2 text-sm font-mono text-slate-700">{lastTimestamp}</p>
-        </div>
+        <BentoSurface className="flex items-center justify-between lg:col-span-7" delay={0.08}>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              Klien Aktif Saat Ini
+            </p>
+            <p className="font-mono-num mt-1 text-4xl font-bold text-zinc-900">{onlineCount}</p>
+          </div>
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-zinc-700">
+            <Users className="h-5 w-5" strokeWidth={1.75} />
+          </div>
+        </BentoSurface>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-5">
-        <h2 className="text-base font-semibold text-slate-900">Riwayat Pesan WebSocket</h2>
+      <BentoSurface delay={0.12}>
+        <h2 className="text-base font-semibold text-zinc-900">Riwayat Event WebSocket</h2>
         {history.length === 0 ? (
-          <p className="mt-3 text-sm text-slate-500">Menunggu event dari server...</p>
+          <p className="mt-4 text-sm text-zinc-500">Menunggu event dari server...</p>
         ) : (
-          <ul className="mt-3 space-y-2 text-xs font-mono">
-            {history.map((item, idx) => (
-              <li key={idx} className="rounded-md bg-slate-50 p-2.5 text-slate-700">
-                <span className="font-bold text-emerald-700">[{item.event}]</span>{" "}
-                <span className="text-slate-500">{item.timestamp}</span> —{" "}
-                {item.message || JSON.stringify(item)}
-              </li>
-            ))}
+          <ul className="mt-4 space-y-2 text-xs">
+            <AnimatePresence initial={false}>
+              {history.map((item, idx) => (
+                <motion.li
+                  key={`${item.timestamp}-${item.event}-${idx}`}
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={SPRING_PHYSICS}
+                  className="font-mono-num rounded-2xl border border-slate-200/70 bg-slate-50 px-4 py-2.5 text-zinc-700"
+                >
+                  <span className="font-bold text-emerald-700">[{item.event}]</span>{" "}
+                  <span className="text-zinc-400">{item.timestamp}</span> —{" "}
+                  {item.message || JSON.stringify(item)}
+                </motion.li>
+              ))}
+            </AnimatePresence>
           </ul>
         )}
-      </div>
+      </BentoSurface>
     </div>
   );
 }

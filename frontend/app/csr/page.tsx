@@ -35,10 +35,10 @@ export default function CSRPage() {
 
   if (loading) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
-        <p className="text-sm font-medium text-slate-600">
+      <div className="space-y-4">
+        <div className="rounded-3xl border border-slate-200/70 bg-white p-5 text-sm font-medium text-zinc-600">
           Memuat data dashboard via Client-Side Rendering (CSR)...
-        </p>
+        </div>
       </div>
     );
   }

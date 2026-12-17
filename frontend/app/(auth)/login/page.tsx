@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { ScanLine } from "lucide-react";
 import { api, setToken } from "@/services/api";
+import { BentoSurface, MagneticButton } from "@/components/MotionPrimitives";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -28,54 +30,73 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="mx-auto mt-10 max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h1 className="text-xl font-bold text-slate-900">Masuk ke StrukIn</h1>
-      <p className="mt-1 text-sm text-slate-500">Catat dan pantau pengeluaran dari foto struk.</p>
-
-      {error && (
-        <div className="mt-4 rounded-md bg-red-50 p-3 text-sm text-red-700" role="alert">
-          {error}
+    <div className="grid min-h-[68dvh] grid-cols-1 items-center gap-6 lg:grid-cols-12">
+      <div className="space-y-3 lg:col-span-6">
+        <div className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-600 text-white">
+          <ScanLine className="h-5 w-5" strokeWidth={2} />
         </div>
-      )}
+        <h1 className="text-3xl font-bold tracking-tight text-zinc-900">Masuk ke StrukIn</h1>
+        <p className="text-sm leading-relaxed text-zinc-600 max-w-[48ch]">
+          Kelola catatan pengeluaran pribadi Anda dari foto struk belanja dengan ekstraksi otomatis
+          dan perhitungan deterministik.
+        </p>
+      </div>
 
-      <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-        <div>
-          <label className="block text-sm font-medium text-slate-700">Email</label>
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-            placeholder="nama@contoh.com"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-slate-700">Password</label>
-          <input
-            type="password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-            placeholder="Minimal 6 karakter"
-          />
-        </div>
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
-        >
-          {loading ? "Memproses..." : "Masuk"}
-        </button>
-      </form>
+      <BentoSurface className="lg:col-span-6">
+        {error && (
+          <div
+            className="mb-4 rounded-2xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-700"
+            role="alert"
+          >
+            {error}
+          </div>
+        )}
 
-      <p className="mt-4 text-center text-sm text-slate-600">
-        Belum punya akun?{" "}
-        <Link href="/register" className="font-semibold text-emerald-600 hover:underline">
-          Daftar di sini
-        </Link>
-      </p>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="flex flex-col gap-2">
+            <label className="text-xs font-semibold uppercase tracking-wider text-zinc-600">
+              Email
+            </label>
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-emerald-500"
+              placeholder="nama@contoh.com"
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <label className="text-xs font-semibold uppercase tracking-wider text-zinc-600">
+              Password
+            </label>
+            <input
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-emerald-500"
+              placeholder="Minimal 6 karakter"
+            />
+          </div>
+          <MagneticButton className="w-full pt-2">
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-2xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50 active:scale-[0.98]"
+            >
+              {loading ? "Memproses..." : "Masuk"}
+            </button>
+          </MagneticButton>
+        </form>
+
+        <p className="mt-5 text-center text-sm text-zinc-600">
+          Belum punya akun?{" "}
+          <Link href="/register" className="font-semibold text-emerald-700 hover:underline">
+            Daftar di sini
+          </Link>
+        </p>
+      </BentoSurface>
     </div>
   );
 }
