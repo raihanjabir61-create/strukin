@@ -1,4 +1,4 @@
-"""Implementasi TesseractOCRProvider dengan normalisasi pencahayaan OpenCV (Materi 2)."""
+"""Implementasi TesseractOCRProvider dengan auto-crop kertas & normalisasi OpenCV (Materi 2)."""
 
 import cv2
 import numpy as np
@@ -11,7 +11,7 @@ from app.config import settings
 
 
 class TesseractOCRProvider(IOCRProvider):
-    """Provider OCR nyata menggunakan Tesseract lokal dengan normalisasi background OpenCV."""
+    """Provider OCR nyata menggunakan Tesseract lokal dengan preprocessing OpenCV."""
 
     def __init__(self, tesseract_cmd: str | None = None) -> None:
         cmd = tesseract_cmd or settings.TESSERACT_CMD
@@ -23,20 +23,37 @@ class TesseractOCRProvider(IOCRProvider):
         return "tesseract"
 
     @staticmethod
-    def _preprocess_for_receipt(image_path: str) -> np.ndarray:
-        with Image.open(image_path) as img:
-            gray = ImageOps.exif_transpose(img).convert("L")
-            arr = np.array(gray)
+    def _crop_receipt_paper(gray: np.ndarray) -> np.ndarray:
+        """Memotong area kertas struk putih agar background meja tidak mengganggu OCR."""
+        h, w = gray.shape
+        blur_bg = cv2.GaussianBlur(gray, (21, 21), 0)
+        _, mask = cv2.threshold(blur_bg, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+        contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        if contours:
+            largest = max(contours, key=cv2.contourArea)
+            if cv2.contourArea(largest) > 0.25 * h * w:
+                x, y, cw, ch = cv2.boundingRect(largest)
+                pad = 10
+                return gray[max(0, y - pad) : min(h, y + ch + pad), max(0, x - pad) : min(w, x + cw + pad)]
+        return gray
 
-        # 1. Pastikan resolusi cukup besar agar karakter struk terbaca jelas
-        _, w = arr.shape
+    @classmethod
+    def _preprocess_for_receipt(cls, image_path: str) -> np.ndarray:
+        with Image.open(image_path) as img:
+            gray = np.array(ImageOps.exif_transpose(img).convert("L"))
+
+        # 1. Auto-crop area kertas struk dari background
+        gray = cls._crop_receipt_paper(gray)
+
+        # 2. Pastikan resolusi cukup besar agar karakter struk terbaca jelas
+        _, w = gray.shape
         if w < 1600:
             scale = 1600.0 / w
-            arr = cv2.resize(arr, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC)
+            gray = cv2.resize(gray, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC)
 
-        # 2. Normalisasi pencahayaan (divide by blurred background) tanpa memutus garis huruf tipis
-        bg = cv2.GaussianBlur(arr, (55, 55), 0)
-        norm = cv2.divide(arr, bg, scale=255)
+        # 3. Normalisasi pencahayaan (divide by blurred background) tanpa memutus garis huruf tipis
+        bg = cv2.GaussianBlur(gray, (55, 55), 0)
+        norm = cv2.divide(gray, bg, scale=255)
         norm = cv2.normalize(norm, None, 0, 255, cv2.NORM_MINMAX)
         return norm
 
