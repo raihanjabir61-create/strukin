@@ -21,9 +21,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="id" className={`${geistSans.variable} ${geistMono.variable}`}>
-      <body className="min-h-[100dvh] bg-[#f9fafb] text-zinc-900">
+      <body className="min-h-[100dvh] bg-[#f4f7f6] text-[#16242d]">
         <Navbar />
-        <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6">{children}</main>
+        <main className="mx-auto w-full max-w-7xl px-3 py-4 sm:px-6 sm:py-5">
+          {children}
+        </main>
       </body>
     </html>
   );

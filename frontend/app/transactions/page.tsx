@@ -86,8 +86,8 @@ export default function TransactionsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-zinc-900">Daftar Transaksi</h1>
-          <p className="mt-1 text-sm text-zinc-500">
+          <h1 className="text-2xl font-bold tracking-tight text-[#133446] sm:text-3xl">Daftar Transaksi</h1>
+          <p className="text-xs text-slate-500 sm:text-sm">
             Kelola seluruh transaksi hasil scan struk maupun pencatatan manual.
           </p>
         </div>
@@ -95,7 +95,7 @@ export default function TransactionsPage() {
         <MagneticButton>
           <button
             onClick={() => setShowForm(!showForm)}
-            className="inline-flex items-center gap-2 rounded-2xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.98]"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#0d7c66] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0a6351] active:scale-[0.98]"
           >
             {showForm ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
             <span>{showForm ? "Tutup Form" : "Tambah Manual"}</span>
@@ -215,7 +215,7 @@ export default function TransactionsPage() {
 
                 <button
                   type="submit"
-                  className="rounded-2xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 active:scale-[0.98]"
+                  className="rounded-xl bg-[#0d7c66] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#0a6351] active:scale-[0.98]"
                 >
                   Simpan Transaksi
                 </button>
@@ -268,7 +268,7 @@ export default function TransactionsPage() {
                       <div className="inline-flex items-center gap-3">
                         <Link
                           href={`/transactions/${tx.id}`}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:underline"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#0d7c66] hover:underline"
                         >
                           <span>Detail</span>
                           <ArrowRight className="h-3 w-3" />

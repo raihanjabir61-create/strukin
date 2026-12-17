@@ -34,11 +34,11 @@ export default function UploadReceiptPage() {
   return (
     <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
       <div className="space-y-4 lg:col-span-5">
-        <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-          <ScanLine className="h-3.5 w-3.5" strokeWidth={2} />
+        <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-[#edf4f2] px-3 py-1 text-xs font-semibold text-[#133446]">
+          <ScanLine className="h-3.5 w-3.5 text-[#0d7c66]" strokeWidth={2} />
           Pipeline OCR + AI Evaluator
         </span>
-        <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
+        <h1 className="text-2xl font-bold tracking-tight text-[#133446] sm:text-3xl">
           Upload & Pindai Foto Struk
         </h1>
         <p className="text-sm leading-relaxed text-zinc-600 max-w-[55ch]">
@@ -120,7 +120,7 @@ export default function UploadReceiptPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-2xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-50 active:scale-[0.98]"
+                className="w-full rounded-xl bg-[#0d7c66] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0a6351] disabled:opacity-50 active:scale-[0.98]"
               >
                 {loading ? "Memproses OCR & Ekstraksi..." : "Upload & Ekstraksi Struk"}
               </button>

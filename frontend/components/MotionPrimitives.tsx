@@ -5,8 +5,8 @@ import { motion, useMotionValue, useSpring, type HTMLMotionProps } from "framer-
 
 export const SPRING_PHYSICS = {
   type: "spring" as const,
-  stiffness: 120,
-  damping: 20,
+  stiffness: 140,
+  damping: 22,
 };
 
 export function BentoSurface({
@@ -17,10 +17,10 @@ export function BentoSurface({
 }: HTMLMotionProps<"div"> & { delay?: number }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 14 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ ...SPRING_PHYSICS, delay }}
-      className={`rounded-3xl border border-slate-200/70 bg-white p-5 shadow-[0_16px_32px_-16px_rgba(0,0,0,0.06)] ${className}`}
+      className={`rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-[0_8px_24px_-12px_rgba(19,52,70,0.08)] ${className}`}
       {...props}
     >
       {children}
@@ -34,17 +34,17 @@ export const LivePulseDot = React.memo(function LivePulseDot({
   active?: boolean;
 }) {
   return (
-    <span className="relative flex h-2.5 w-2.5">
+    <span className="relative flex h-2 w-2">
       {active && (
         <motion.span
-          animate={{ scale: [1, 1.9, 1], opacity: [0.65, 0, 0.65] }}
+          animate={{ scale: [1, 1.9, 1], opacity: [0.7, 0, 0.7] }}
           transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute inline-flex h-full w-full rounded-full bg-emerald-500"
+          className="absolute inline-flex h-full w-full rounded-full bg-[#0d7c66]"
         />
       )}
       <span
-        className={`relative inline-flex h-2.5 w-2.5 rounded-full ${
-          active ? "bg-emerald-600" : "bg-zinc-400"
+        className={`relative inline-flex h-2 w-2 rounded-full ${
+          active ? "bg-[#0d7c66]" : "bg-slate-400"
         }`}
       />
     </span>
@@ -63,16 +63,14 @@ export function MagneticButton({
   const ref = useRef<HTMLDivElement>(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
-  const springX = useSpring(x, { stiffness: 180, damping: 18 });
-  const springY = useSpring(y, { stiffness: 180, damping: 18 });
+  const springX = useSpring(x, { stiffness: 200, damping: 20 });
+  const springY = useSpring(y, { stiffness: 200, damping: 20 });
 
   function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
     if (!ref.current) return;
     const rect = ref.current.getBoundingClientRect();
-    const offsetX = (e.clientX - (rect.left + rect.width / 2)) * 0.18;
-    const offsetY = (e.clientY - (rect.top + rect.height / 2)) * 0.18;
-    x.set(offsetX);
-    y.set(offsetY);
+    x.set((e.clientX - (rect.left + rect.width / 2)) * 0.14);
+    y.set((e.clientY - (rect.top + rect.height / 2)) * 0.14);
   }
 
   function handleMouseLeave() {
@@ -97,10 +95,10 @@ export function MagneticButton({
 
 export function SkeletonBlock({ className = "" }: { className?: string }) {
   return (
-    <div className={`relative overflow-hidden rounded-2xl bg-slate-100 ${className}`}>
+    <div className={`relative overflow-hidden rounded-2xl bg-slate-200/60 ${className}`}>
       <motion.div
         animate={{ x: ["-100%", "100%"] }}
-        transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
+        transition={{ duration: 1.3, repeat: Infinity, ease: "easeInOut" }}
         className="absolute inset-0 bg-gradient-to-r from-transparent via-white/70 to-transparent"
       />
     </div>

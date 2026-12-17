@@ -58,11 +58,13 @@ export default function MonitoringPage() {
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-700">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#0d7c66]">
           <LivePulseDot active={connected} />
           <span>Node.js + Socket.IO</span>
         </div>
-        <h1 className="text-3xl font-bold tracking-tight text-zinc-900">Real-Time Monitoring</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-[#133446] sm:text-3xl">
+          Real-Time Monitoring
+        </h1>
         <p className="text-sm text-zinc-500">
           Terhubung ke server WebSocket <span className="font-mono-num">{WS_URL}</span> dengan
           pembaruan otomatis setiap 5 detik.

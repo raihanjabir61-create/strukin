@@ -2,13 +2,19 @@
 
 :root {
   color-scheme: light;
+  --bg-canvas: #f4f7f6;
+  --bg-panel-tint: #edf4f2;
+  --ink-primary: #133446;
+  --accent-teal: #0d7c66;
+  --accent-rust: #c2593f;
 }
 
 body {
-  background-color: #f9fafb;
-  color: #18181b;
+  background-color: #f4f7f6;
+  color: #16242d;
   font-family: var(--font-geist), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
 .font-mono-num {

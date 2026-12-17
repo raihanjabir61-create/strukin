@@ -140,10 +140,10 @@ export default function ReviewReceiptPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
+          <h1 className="text-2xl font-bold tracking-tight text-[#133446] sm:text-3xl">
             Review & Koreksi Hasil Struk
           </h1>
-          <p className="mt-1 text-sm text-zinc-500">
+          <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
             Periksa nama toko, tanggal, daftar barang, dan harga sebelum menyimpan transaksi.
           </p>
         </div>
@@ -363,7 +363,7 @@ export default function ReviewReceiptPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-2xl bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-50 active:scale-[0.98]"
+                  className="rounded-xl bg-[#0d7c66] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0a6351] disabled:opacity-50 active:scale-[0.98]"
                 >
                   {saving ? "Menyimpan..." : "Konfirmasi & Simpan Transaksi"}
                 </button>
