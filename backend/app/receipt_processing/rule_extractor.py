@@ -134,13 +134,13 @@ class RuleBasedReceiptExtractor(IReceiptExtractor):
         inline_qty_price = re.compile(
             r"^(.+?)\s+(\d+)\s*[xX*]\s*([\d.,]+)(?:\s*=?\s*([\d.,]+))?$"
         )
-        # Pola 2: Baris qty x price saja (untuk format 2 baris: baris atas nama item, baris bawah "1 x 125,000 125,000")
+        # Pola 2: Baris qty x price saja (toleran spasi pada subtotal di ujung baris, misal "1 x 125,000 125 ,000")
         qty_price_only = re.compile(
-            r"^(\d+)\s*[xX*]\s*([\d.,]+)(?:\s+([\d.,]+))?$"
+            r"^(\d+)\s*[xX*]\s*([\d.,]+)(?:\s+.*)?$"
         )
-        # Pola 3: Leading qty "<qty>X <nama> <harga>" (misal "1X APPLE IPHONE 17 PRO 24.999.000")
+        # Pola 3: Leading qty "<qty>X <nama> <harga>" (toleran noise karakter kecil di akhir baris)
         leading_qty = re.compile(
-            r"^(\d+)\s*[xX]\s+(.+?)\s+([\d]{1,3}(?:[.,]\d{3})+)$"
+            r"^(\d+)\s*[xX]\s+(.+?)\s+([\d]{1,3}(?:[.,]\d{3})+)(?:\s+[A-Za-z'‘`]+)?$"
         )
 
         prev_candidate_name: str | None = None

@@ -24,6 +24,7 @@ from app.data_access.repositories.user_repository import SQLAlchemyUserRepositor
 from app.database.session import get_db
 from app.models.entities import User
 from app.receipt_processing.mock_ocr import MockOCRProvider
+from app.receipt_processing.rapid_ocr import RapidOCRProvider
 from app.receipt_processing.rule_extractor import MockReceiptExtractor, RuleBasedReceiptExtractor
 from app.receipt_processing.tesseract_ocr import TesseractOCRProvider
 from app.retry_fallback.retry_executor import RetryExecutor
@@ -65,7 +66,10 @@ def get_report_service(db: Session = Depends(get_db)) -> ReportService:
 
 
 def _build_ocr_provider() -> IOCRProvider:
-    if settings.OCR_PROVIDER.lower() == "tesseract":
+    provider = settings.OCR_PROVIDER.lower()
+    if provider == "rapidocr":
+        return RapidOCRProvider()
+    if provider == "tesseract":
         return TesseractOCRProvider()
     return MockOCRProvider()
 
