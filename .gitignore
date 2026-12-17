@@ -1,0 +1,35 @@
+# Python & Virtual Environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Node.js & Frontend
+node_modules/
+frontend/.next/
+frontend/out/
+dist/
+build/
+
+# Runtime storage & logs
+storage/receipts/*
+!storage/receipts/.gitkeep
+logs/*
+!logs/.gitkeep
+
+# Local SQLite test files
+*.db
+*.sqlite3
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
