@@ -27,6 +27,7 @@ from app.receipt_processing.gemini_vision_ocr import GeminiVisionOCRProvider
 from app.receipt_processing.mock_ocr import MockOCRProvider
 from app.receipt_processing.rapid_ocr import RapidOCRProvider
 from app.receipt_processing.rule_extractor import MockReceiptExtractor, RuleBasedReceiptExtractor
+from app.receipt_processing.smart_ocr import SmartLocalOCRProvider
 from app.receipt_processing.tesseract_ocr import TesseractOCRProvider
 from app.retry_fallback.retry_executor import RetryExecutor
 
@@ -68,6 +69,8 @@ def get_report_service(db: Session = Depends(get_db)) -> ReportService:
 
 def _build_ocr_provider() -> IOCRProvider:
     provider = settings.OCR_PROVIDER.lower()
+    if provider == "auto":
+        return SmartLocalOCRProvider()
     if provider == "gemini":
         return GeminiVisionOCRProvider()
     if provider == "rapidocr":

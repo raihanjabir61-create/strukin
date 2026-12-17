@@ -37,6 +37,7 @@ export interface ReceiptUploadResponse {
     transaction_date: string | null;
     items: ExtractedItem[];
     total_amount: string;
+    receipt_total?: string | null;
     needs_user_review: boolean;
     warnings: string[];
   } | null;

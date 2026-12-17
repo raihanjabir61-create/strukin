@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
-import { api, formatRupiah } from "@/services/api";
+import { api, formatRupiah, getToken } from "@/services/api";
 import type { CategoryBreakdownItem, DashboardSummary } from "@/types";
 
 export default function ReportsPage() {
@@ -23,6 +24,11 @@ export default function ReportsPage() {
   const [error, setError] = useState<string | null>(null);
 
   async function loadReport(m: number, y: number) {
+    if (!getToken()) {
+      setLoading(false);
+      setError("Silakan masuk terlebih dahulu untuk melihat laporan pengeluaran.");
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
@@ -72,7 +78,14 @@ export default function ReportsPage() {
         </div>
       </div>
 
-      {error && <div className="rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</div>}
+      {error && (
+        <div className="rounded-md bg-red-50 p-3 text-sm text-red-700">
+          {error}{" "}
+          <Link href="/login" className="font-semibold underline">
+            Masuk di sini
+          </Link>
+        </div>
+      )}
       {loading && <p className="text-sm text-slate-500">Memuat laporan...</p>}
 
       {summary && !loading && (

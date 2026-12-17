@@ -34,8 +34,8 @@ export default function ReviewReceiptPage() {
         ]);
         setData(res);
         setCategories(cats);
-        if (cats.length > 0) setCategoryId(cats[0].id);
 
+        let defaultCatId = cats.length > 0 ? cats[0].id : 1;
         if (res.extracted_data) {
           setStoreName(res.extracted_data.store_name || "");
           setTxDate(res.extracted_data.transaction_date || new Date().toISOString().slice(0, 10));
@@ -46,7 +46,21 @@ export default function ReviewReceiptPage() {
               unit_price: Number(item.unit_price),
             }))
           );
+
+          // Pilih kategori otomatis sesuai suggested_category paling sering
+          const freq: Record<string, number> = {};
+          for (const item of res.extracted_data.items) {
+            if (item.suggested_category && item.suggested_category !== "Lainnya") {
+              freq[item.suggested_category] = (freq[item.suggested_category] || 0) + 1;
+            }
+          }
+          const topSuggested = Object.entries(freq).sort((a, b) => b[1] - a[1])[0]?.[0];
+          const matched = cats.find(
+            (c) => c.name.toLowerCase() === (topSuggested || "Lainnya").toLowerCase()
+          );
+          if (matched) defaultCatId = matched.id;
         }
+        setCategoryId(defaultCatId);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Gagal memuat hasil ekstraksi.");
       } finally {
@@ -98,6 +112,9 @@ export default function ReviewReceiptPage() {
   if (loading) return <p className="text-sm text-slate-500">Memuat hasil ekstraksi...</p>;
   if (error && !data) return <div className="rounded-md bg-red-50 p-4 text-sm text-red-700">{error}</div>;
 
+  const warnings = data?.extracted_data?.warnings || [];
+  const receiptTotal = data?.extracted_data?.receipt_total;
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -133,12 +150,23 @@ export default function ReviewReceiptPage() {
         </div>
       )}
 
+      {warnings.length > 0 && (
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 space-y-1">
+          <strong>Perlu Perhatian:</strong>
+          <ul className="list-disc pl-5">
+            {warnings.map((w, idx) => (
+              <li key={idx}>{w}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {error && <div className="rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</div>}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="rounded-xl border border-slate-200 bg-white p-4">
           <h2 className="text-sm font-semibold text-slate-900">Teks Mentah OCR</h2>
-          <pre className="mt-3 whitespace-pre-wrap rounded-md bg-slate-50 p-3 text-xs text-slate-700">
+          <pre className="mt-3 max-h-[520px] overflow-auto whitespace-pre-wrap rounded-md bg-slate-50 p-3 text-xs text-slate-700">
             {data?.ocr_text || "Tidak ada teks OCR."}
           </pre>
         </div>
@@ -195,7 +223,9 @@ export default function ReviewReceiptPage() {
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-slate-900">Daftar Barang</h3>
+              <h3 className="text-sm font-semibold text-slate-900">
+                Daftar Barang ({items.length} item)
+              </h3>
               <button
                 type="button"
                 onClick={addItem}
@@ -205,50 +235,71 @@ export default function ReviewReceiptPage() {
               </button>
             </div>
 
-            {items.map((item, idx) => (
-              <div key={idx} className="grid grid-cols-12 gap-2">
-                <input
-                  type="text"
-                  required
-                  placeholder="Nama barang"
-                  value={item.item_name}
-                  onChange={(e) => updateItem(idx, "item_name", e.target.value)}
-                  className="col-span-5 rounded-md border border-slate-300 px-2.5 py-1.5 text-sm"
-                />
-                <input
-                  type="number"
-                  min={0.01}
-                  step="any"
-                  required
-                  value={item.quantity}
-                  onChange={(e) => updateItem(idx, "quantity", Number(e.target.value))}
-                  className="col-span-2 rounded-md border border-slate-300 px-2.5 py-1.5 text-sm"
-                />
-                <input
-                  type="number"
-                  min={0}
-                  step="any"
-                  required
-                  value={item.unit_price}
-                  onChange={(e) => updateItem(idx, "unit_price", Number(e.target.value))}
-                  className="col-span-4 rounded-md border border-slate-300 px-2.5 py-1.5 text-sm"
-                />
-                <button
-                  type="button"
-                  onClick={() => removeItem(idx)}
-                  disabled={items.length <= 1}
-                  className="col-span-1 rounded-md border border-red-200 text-xs text-red-600 hover:bg-red-50 disabled:opacity-40"
-                >
-                  X
-                </button>
-              </div>
-            ))}
+            <div className="grid grid-cols-12 gap-2 px-1 text-xs font-medium text-slate-500">
+              <span className="col-span-5">Nama Barang</span>
+              <span className="col-span-2">Qty</span>
+              <span className="col-span-2">Harga Satuan</span>
+              <span className="col-span-2 text-right">Subtotal</span>
+              <span className="col-span-1"></span>
+            </div>
+
+            {items.map((item, idx) => {
+              const rowSubtotal = Number(item.quantity || 0) * Number(item.unit_price || 0);
+              return (
+                <div key={idx} className="grid grid-cols-12 items-center gap-2">
+                  <input
+                    type="text"
+                    required
+                    placeholder="Nama barang"
+                    value={item.item_name}
+                    onChange={(e) => updateItem(idx, "item_name", e.target.value)}
+                    className="col-span-5 rounded-md border border-slate-300 px-2.5 py-1.5 text-sm"
+                  />
+                  <input
+                    type="number"
+                    min={0.01}
+                    step="any"
+                    required
+                    value={item.quantity}
+                    onChange={(e) => updateItem(idx, "quantity", Number(e.target.value))}
+                    className="col-span-2 rounded-md border border-slate-300 px-2.5 py-1.5 text-sm"
+                  />
+                  <input
+                    type="number"
+                    min={0}
+                    step="any"
+                    required
+                    value={item.unit_price}
+                    onChange={(e) => updateItem(idx, "unit_price", Number(e.target.value))}
+                    className="col-span-2 rounded-md border border-slate-300 px-2.5 py-1.5 text-sm"
+                  />
+                  <span className="col-span-2 text-right text-xs font-semibold text-slate-700">
+                    {formatRupiah(rowSubtotal)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => removeItem(idx)}
+                    disabled={items.length <= 1}
+                    className="col-span-1 rounded-md border border-red-200 py-1.5 text-xs text-red-600 hover:bg-red-50 disabled:opacity-40"
+                  >
+                    X
+                  </button>
+                </div>
+              );
+            })}
           </div>
 
-          <div className="flex items-center justify-between border-t border-slate-200 pt-4">
-            <span className="text-sm font-medium text-slate-600">
-              Estimasi Total: <strong className="text-slate-900">{formatRupiah(computedTotal)}</strong>
-            </span>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
+            <div className="space-y-0.5 text-sm text-slate-600">
+              <div>
+                Estimasi Total: <strong className="text-slate-900">{formatRupiah(computedTotal)}</strong>
+              </div>
+              {receiptTotal && Number(receiptTotal) > 0 && (
+                <div className="text-xs text-slate-500">
+                  Total tertulis di struk: {formatRupiah(receiptTotal)}
+                </div>
+              )}
+            </div>
             <button
               type="submit"
               disabled={saving}

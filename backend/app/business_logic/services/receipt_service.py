@@ -19,6 +19,7 @@ from app.config import settings
 from app.models.entities import Receipt, Transaction
 from app.receipt_processing.mock_ocr import MockOCRProvider
 from app.receipt_processing.rule_extractor import MockReceiptExtractor
+from app.receipt_processing.smart_ocr import SmartLocalOCRProvider
 from app.retry_fallback.retry_executor import RetryExecutor
 from app.schemas.receipt import (
     ExtractedReceiptPayload,
@@ -30,7 +31,7 @@ from app.schemas.transaction import TransactionCreate, TransactionItemInput
 
 class ReceiptProcessingService:
     ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png"}
-    ALLOWED_MIME_TYPES = {"image/jpeg", "image/png"}
+    ALLOWED_MIME_TYPES = {"image/jpeg", "image/jpg", "image/png"}
 
     def __init__(
         self,
@@ -85,13 +86,17 @@ class ReceiptProcessingService:
             source_type=self._ocr.provider_name,
         )
 
-        # 2. OCR dengan Retry & Fallback
+        # 2. OCR dengan Retry & Smart Fallback (prioritas SmartLocalOCR sebelum MockOCR)
         self._receipts.update(receipt, processing_status="ocr_processing")
-        fallback_ocr = MockOCRProvider()
+        fallback_ocr: IOCRProvider = (
+            SmartLocalOCRProvider()
+            if self._ocr.provider_name == "gemini_vision"
+            else MockOCRProvider()
+        )
         ocr_text, ocr_fallback, _ = self._retry.run(
             service_name=f"ocr:{self._ocr.provider_name}",
             operation=lambda: self._ocr.extract_text(saved_path),
-            fallback_fn=lambda: fallback_ocr.extract_text(saved_path),
+            fallback_fn=lambda: self._safe_fallback_ocr(fallback_ocr, saved_path),
         )
 
         # 3. AI Extractor dengan Retry & Fallback
@@ -133,6 +138,13 @@ class ReceiptProcessingService:
             extracted_data=extracted_payload,
             evaluation=evaluation,
         )
+
+    @staticmethod
+    def _safe_fallback_ocr(primary_fallback: IOCRProvider, image_path: str) -> str:
+        try:
+            return primary_fallback.extract_text(image_path)
+        except Exception:
+            return MockOCRProvider().extract_text(image_path)
 
     def list_receipts(self, user_id: int) -> list[Receipt]:
         return self._receipts.list_by_user(user_id)

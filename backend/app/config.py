@@ -48,5 +48,14 @@ class Settings:
     MAX_UPLOAD_SIZE_MB: int = int(os.getenv("MAX_UPLOAD_SIZE_MB", "5"))
     LOG_DIR: Path = ROOT_DIR / os.getenv("LOG_DIR", "logs")
 
+    def reload(self) -> None:
+        """Memuat ulang variabel .env agar perubahan konfigurasi OCR langsung berlaku."""
+        load_dotenv(dotenv_path=ENV_PATH, override=True)
+        self.OCR_PROVIDER = os.getenv("OCR_PROVIDER", self.OCR_PROVIDER)
+        self.EXTRACTOR_PROVIDER = os.getenv("EXTRACTOR_PROVIDER", self.EXTRACTOR_PROVIDER)
+        self.TESSERACT_CMD = os.getenv("TESSERACT_CMD", self.TESSERACT_CMD)
+        self.GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", self.GEMINI_API_KEY)
+        self.GEMINI_MODEL = os.getenv("GEMINI_MODEL", self.GEMINI_MODEL)
+
 
 settings = Settings()

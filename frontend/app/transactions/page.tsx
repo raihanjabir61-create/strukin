@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { api, formatRupiah } from "@/services/api";
+import { api, formatRupiah, getToken } from "@/services/api";
 import type { Category, Transaction } from "@/types";
 
 export default function TransactionsPage() {
@@ -20,6 +20,11 @@ export default function TransactionsPage() {
   const [unitPrice, setUnitPrice] = useState<number>(0);
 
   async function loadData() {
+    if (!getToken()) {
+      setLoading(false);
+      setError("Silakan masuk terlebih dahulu untuk melihat daftar transaksi.");
+      return;
+    }
     setLoading(true);
     setError(null);
     try {

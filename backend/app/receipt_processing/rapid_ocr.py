@@ -1,10 +1,11 @@
-"""Implementasi RapidOCRProvider (PaddleOCR ONNX lokal) untuk foto struk (Materi 2 - OCP)."""
-
-import numpy as np
-from PIL import Image, ImageOps
+"""Implementasi RapidOCRProvider (PaddleOCR ONNX lokal) dengan pelurusan perspektif (Materi 2)."""
 
 from app.business_logic.exceptions import TransientServiceError
 from app.business_logic.interfaces.ocr_provider import IOCRProvider
+from app.receipt_processing.image_preprocessor import (
+    detect_and_warp_receipt,
+    load_oriented_rgb,
+)
 
 
 class RapidOCRProvider(IOCRProvider):
@@ -21,50 +22,58 @@ class RapidOCRProvider(IOCRProvider):
         if self._engine is None:
             from rapidocr_onnxruntime import RapidOCR
 
-            self._engine = RapidOCR()
+            engine = RapidOCR()
+            # Matikan angle classifier agar angka pendek seperti "999.000" tidak terbalik 180 derajat
+            engine.use_angle_cls = False
+            self._engine = engine
         return self._engine
+
+    @staticmethod
+    def _group_boxes_into_lines(result: list) -> str:
+        """Mengelompokkan kotak teks hasil deteksi ke baris horizontal berdasarkan koordinat Y."""
+        items: list[tuple[float, float, float, str]] = []
+        for box, text, _score in result:
+            clean_text = (text or "").strip()
+            if not clean_text:
+                continue
+            ys = [pt[1] for pt in box]
+            xs = [pt[0] for pt in box]
+            y_center = sum(ys) / len(ys)
+            x_left = min(xs)
+            height = max(ys) - min(ys)
+            items.append((y_center, x_left, height, clean_text))
+
+        if not items:
+            return ""
+
+        items.sort(key=lambda item: (item[0], item[1]))
+
+        lines: list[list[tuple[float, str]]] = []
+        current_y: float | None = None
+        current_tol: float = 15.0
+
+        for y_center, x_left, height, text in items:
+            if current_y is None or abs(y_center - current_y) > current_tol:
+                lines.append([(x_left, text)])
+                current_y = y_center
+                current_tol = max(12.0, height * 0.65)
+            else:
+                lines[-1].append((x_left, text))
+
+        formatted_lines = [
+            " ".join(t for _, t in sorted(line, key=lambda pair: pair[0]))
+            for line in lines
+        ]
+        return "\n".join(formatted_lines).strip()
 
     def extract_text(self, image_path: str) -> str:
         try:
-            with Image.open(image_path) as img:
-                oriented = ImageOps.exif_transpose(img).convert("RGB")
-                img_np = np.array(oriented)
-
+            rgb = load_oriented_rgb(image_path)
+            warped = detect_and_warp_receipt(rgb)
             engine = self._get_engine()
-            result, _ = engine(img_np)
+            result, _ = engine(warped)
             if not result:
                 return ""
-
-            # Susun kotak teks berdasarkan posisi vertikal (Y) lalu horizontal (X)
-            items = []
-            for box, text, _score in result:
-                ys = [pt[1] for pt in box]
-                xs = [pt[0] for pt in box]
-                y_center = sum(ys) / len(ys)
-                x_left = min(xs)
-                height = max(ys) - min(ys)
-                items.append((y_center, x_left, height, text.strip()))
-
-            items.sort(key=lambda item: (item[0], item[1]))
-
-            lines: list[list[tuple[float, str]]] = []
-            current_y: float | None = None
-            current_tol: float = 15.0
-
-            for y_center, x_left, height, text in items:
-                if not text:
-                    continue
-                if current_y is None or abs(y_center - current_y) > current_tol:
-                    lines.append([(x_left, text)])
-                    current_y = y_center
-                    current_tol = max(12.0, height * 0.6)
-                else:
-                    lines[-1].append((x_left, text))
-
-            formatted_lines = [
-                " ".join(t for _, t in sorted(line, key=lambda pair: pair[0]))
-                for line in lines
-            ]
-            return "\n".join(formatted_lines).strip()
+            return self._group_boxes_into_lines(result)
         except Exception as exc:
             raise TransientServiceError(f"Gagal menjalankan RapidOCR: {exc}") from exc

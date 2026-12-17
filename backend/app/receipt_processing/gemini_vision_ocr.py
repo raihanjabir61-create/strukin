@@ -12,8 +12,8 @@ GEMINI_PROMPT = """Baca foto struk belanja ini dengan teliti.
 Keluarkan teks terstruktur dalam format baris sederhana berikut (tanpa markdown, tanpa ```):
 Baris 1: Nama toko
 Baris 2: Tanggal: YYYY-MM-DD (jika tidak ada tanggal, tulis Tanggal: -)
-Baris berikutnya (satu baris per item barang yang dibeli):
-<Nama Barang> <qty integer> x <harga satuan angka bulat tanpa titik/koma> = <subtotal angka bulat>
+Baris berikutnya (satu baris per item barang yang dibeli, harga setelah diskon item bila ada):
+<Nama Barang> <qty angka> x <harga satuan angka bulat tanpa titik/koma> = <subtotal angka bulat>
 Baris terakhir:
 TOTAL <total akhir angka bulat tanpa titik/koma>
 
@@ -65,9 +65,10 @@ class GeminiVisionOCRProvider(IOCRProvider):
                 "generationConfig": {"temperature": 0.1},
             }
 
+            # Kirim API key melalui header agar tidak pernah tercatat di URL log error
             response = httpx.post(
                 url,
-                params={"key": self._api_key},
+                headers={"x-goog-api-key": self._api_key},
                 json=payload,
                 timeout=self._timeout,
             )
@@ -83,5 +84,11 @@ class GeminiVisionOCRProvider(IOCRProvider):
             return text
         except TransientServiceError:
             raise
+        except httpx.HTTPStatusError as exc:
+            raise TransientServiceError(
+                f"Gagal memanggil Gemini Vision API: HTTP {exc.response.status_code}"
+            ) from exc
         except Exception as exc:
-            raise TransientServiceError(f"Gagal memanggil Gemini Vision API: {exc}") from exc
+            raise TransientServiceError(
+                f"Gagal memanggil Gemini Vision API: {type(exc).__name__}"
+            ) from exc

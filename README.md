@@ -17,7 +17,7 @@ Seluruh perhitungan keuangan (subtotal, total, ringkasan dashboard, dan laporan 
 - **Database Relasional:** PostgreSQL (6 tabel: `users`, `receipts`, `categories`, `transactions`, `transaction_items`, `audit_logs`)
 - **Frontend:** Next.js (App Router), TypeScript, Tailwind CSS
 - **WebSocket Real-Time Server:** Node.js + Socket.IO (terpisah dari FastAPI)
-- **OCR & AI Adapters:** Gemini Vision API (`OCR_PROVIDER=gemini`) / RapidOCR (`OCR_PROVIDER=rapidocr`) / Tesseract OCR (`OCR_PROVIDER=tesseract`) / `MockOCRProvider` (`OCR_PROVIDER=mock`), `RuleBasedReceiptExtractor` / `MockReceiptExtractor`, `MockAIEvaluator`
+- **OCR & AI Adapters:** SmartLocalOCR (`OCR_PROVIDER=auto`: RapidOCR + Tesseract + OpenCV perspective warp) / Gemini Vision API (`OCR_PROVIDER=gemini`) / RapidOCR (`OCR_PROVIDER=rapidocr`) / Tesseract OCR (`OCR_PROVIDER=tesseract`) / `MockOCRProvider` (`OCR_PROVIDER=mock`), `RuleBasedReceiptExtractor` / `MockReceiptExtractor`, `MockAIEvaluator`
 - **Testing & CI:** Pytest, Vitest, Ruff, GitHub Actions
 
 ---
