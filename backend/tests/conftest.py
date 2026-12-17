@@ -7,6 +7,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.config import settings
 from app.database.seed import seed_default_categories
 from app.database.session import Base, get_db
 from app.main import app
@@ -35,6 +36,9 @@ def db_session() -> Generator[Session, None, None]:
 
 @pytest.fixture()
 def client(db_session: Session) -> Generator[TestClient, None, None]:
+    original_ocr = settings.OCR_PROVIDER
+    settings.OCR_PROVIDER = "mock"
+
     def override_get_db() -> Generator[Session, None, None]:
         try:
             yield db_session
@@ -45,3 +49,4 @@ def client(db_session: Session) -> Generator[TestClient, None, None]:
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+    settings.OCR_PROVIDER = original_ocr
