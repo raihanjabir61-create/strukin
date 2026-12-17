@@ -41,6 +41,8 @@ class Settings:
     TESSERACT_CMD: str = os.getenv(
         "TESSERACT_CMD", r"C:\Program Files\Tesseract-OCR\tesseract.exe"
     )
+    GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
+    GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 
     UPLOAD_DIR: Path = ROOT_DIR / os.getenv("UPLOAD_DIR", "storage/receipts")
     MAX_UPLOAD_SIZE_MB: int = int(os.getenv("MAX_UPLOAD_SIZE_MB", "5"))

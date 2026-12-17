@@ -23,6 +23,7 @@ from app.data_access.repositories.transaction_repository import SQLAlchemyTransa
 from app.data_access.repositories.user_repository import SQLAlchemyUserRepository
 from app.database.session import get_db
 from app.models.entities import User
+from app.receipt_processing.gemini_vision_ocr import GeminiVisionOCRProvider
 from app.receipt_processing.mock_ocr import MockOCRProvider
 from app.receipt_processing.rapid_ocr import RapidOCRProvider
 from app.receipt_processing.rule_extractor import MockReceiptExtractor, RuleBasedReceiptExtractor
@@ -67,6 +68,8 @@ def get_report_service(db: Session = Depends(get_db)) -> ReportService:
 
 def _build_ocr_provider() -> IOCRProvider:
     provider = settings.OCR_PROVIDER.lower()
+    if provider == "gemini":
+        return GeminiVisionOCRProvider()
     if provider == "rapidocr":
         return RapidOCRProvider()
     if provider == "tesseract":
