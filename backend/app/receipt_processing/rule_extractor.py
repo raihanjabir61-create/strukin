@@ -138,9 +138,9 @@ class RuleBasedReceiptExtractor(IReceiptExtractor):
         qty_price_only = re.compile(
             r"^(\d+)\s*[xX*]\s*([\d.,]+)(?:\s+.*)?$"
         )
-        # Pola 3: Leading qty "<qty>X <nama> <harga>" (toleran noise karakter kecil di akhir baris)
+        # Pola 3: Leading qty "<qty>X <nama> <harga>" (toleran noise pinggir)
         leading_qty = re.compile(
-            r"^(\d+)\s*[xX]\s+(.+?)\s+([\d]{1,3}(?:[.,]\d{3})+)(?:\s+[A-Za-z'‘`]+)?$"
+            r"^(?:[^A-Za-z0-9]{1,3}\s*)?(\d+)\s*[xX%*]\s+(.+?)\s+([\d]{1,3}(?:[.,]\d{3})+)(?:\s+.*)?$"
         )
 
         prev_candidate_name: str | None = None
