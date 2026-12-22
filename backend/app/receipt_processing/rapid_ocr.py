@@ -1,9 +1,10 @@
-"""Implementasi RapidOCRProvider (PaddleOCR ONNX lokal) dengan pelurusan perspektif (Materi 2)."""
+"""Implementasi RapidOCRProvider (PaddleOCR ONNX lokal) dengan preprocessing OpenCV (Materi 2)."""
 
 from app.business_logic.exceptions import TransientServiceError
 from app.business_logic.interfaces.ocr_provider import IOCRProvider
 from app.receipt_processing.image_preprocessor import (
     detect_and_warp_receipt,
+    enhance_for_rapidocr,
     load_oriented_rgb,
 )
 
@@ -50,13 +51,13 @@ class RapidOCRProvider(IOCRProvider):
 
         lines: list[list[tuple[float, str]]] = []
         current_y: float | None = None
-        current_tol: float = 15.0
+        current_tol: float = 14.0
 
         for y_center, x_left, height, text in items:
             if current_y is None or abs(y_center - current_y) > current_tol:
                 lines.append([(x_left, text)])
                 current_y = y_center
-                current_tol = max(12.0, height * 0.65)
+                current_tol = max(12.0, height * 0.75)
             else:
                 lines[-1].append((x_left, text))
 
@@ -70,8 +71,12 @@ class RapidOCRProvider(IOCRProvider):
         try:
             rgb = load_oriented_rgb(image_path)
             warped = detect_and_warp_receipt(rgb)
+            enhanced = enhance_for_rapidocr(warped)
             engine = self._get_engine()
-            result, _ = engine(warped)
+            result, _ = engine(enhanced)
+            if not result:
+                # Coba ulang pada gambar asli jika versi warped kosong
+                result, _ = engine(rgb)
             if not result:
                 return ""
             return self._group_boxes_into_lines(result)

@@ -193,6 +193,12 @@ class ReceiptProcessingService:
             transaction_date=payload.transaction_date,
             store_name=payload.store_name,
             notes=payload.notes,
+            discount_amount=payload.discount_amount,
+            tax_amount=payload.tax_amount,
+            service_charge=payload.service_charge,
+            other_charges=payload.other_charges,
+            rounding_amount=payload.rounding_amount,
+            tax_included=payload.tax_included,
             items=[
                 TransactionItemInput(
                     item_name=i.item_name,

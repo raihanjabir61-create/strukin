@@ -84,6 +84,12 @@ export const api = {
       store_name: string;
       transaction_date: string;
       notes?: string;
+      discount_amount?: number;
+      tax_amount?: number;
+      service_charge?: number;
+      other_charges?: number;
+      rounding_amount?: number;
+      tax_included?: boolean;
       items: { item_name: string; quantity: number; unit_price: number }[];
     }
   ) =>

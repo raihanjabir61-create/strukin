@@ -212,6 +212,51 @@ export default function TransactionDetailPage() {
               </li>
             ))}
           </ul>
+
+          {tx && (
+            <div className="mt-4 space-y-1.5 border-t border-slate-200/80 pt-3 text-xs text-zinc-600">
+              <div className="flex justify-between">
+                <span>Subtotal Barang</span>
+                <span className="font-mono-num font-semibold">
+                  {formatRupiah(tx.items_subtotal || tx.total_amount)}
+                </span>
+              </div>
+              {Number(tx.discount_amount || 0) > 0 && (
+                <div className="flex justify-between text-emerald-700">
+                  <span>Diskon</span>
+                  <span className="font-mono-num">-{formatRupiah(tx.discount_amount || 0)}</span>
+                </div>
+              )}
+              {Number(tx.tax_amount || 0) > 0 && (
+                <div className="flex justify-between">
+                  <span>Pajak / PPN</span>
+                  <span className="font-mono-num">+{formatRupiah(tx.tax_amount || 0)}</span>
+                </div>
+              )}
+              {Number(tx.service_charge || 0) > 0 && (
+                <div className="flex justify-between">
+                  <span>Service Charge</span>
+                  <span className="font-mono-num">+{formatRupiah(tx.service_charge || 0)}</span>
+                </div>
+              )}
+              {Number(tx.other_charges || 0) > 0 && (
+                <div className="flex justify-between">
+                  <span>Biaya Tambahan</span>
+                  <span className="font-mono-num">+{formatRupiah(tx.other_charges || 0)}</span>
+                </div>
+              )}
+              {Number(tx.rounding_amount || 0) !== 0 && (
+                <div className="flex justify-between">
+                  <span>Pembulatan</span>
+                  <span className="font-mono-num">{formatRupiah(tx.rounding_amount || 0)}</span>
+                </div>
+              )}
+              <div className="flex justify-between border-t border-slate-100 pt-2 text-sm font-bold text-[#133446]">
+                <span>Total Akhir</span>
+                <span className="font-mono-num">{formatRupiah(tx.total_amount)}</span>
+              </div>
+            </div>
+          )}
         </BentoSurface>
       </div>
     </div>

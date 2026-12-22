@@ -12,10 +12,17 @@ GEMINI_PROMPT = """Baca foto struk belanja ini dengan teliti.
 Keluarkan teks terstruktur dalam format baris sederhana berikut (tanpa markdown, tanpa ```):
 Baris 1: Nama toko
 Baris 2: Tanggal: YYYY-MM-DD (jika tidak ada tanggal, tulis Tanggal: -)
-Baris berikutnya (satu baris per item barang yang dibeli, harga setelah diskon item bila ada):
+Baris berikutnya (satu baris per item barang yang dibeli):
 <Nama Barang> <qty angka> x <harga satuan angka bulat tanpa titik/koma> = <subtotal angka bulat>
+Jika ada komponen biaya/potongan di struk, tulis baris-baris berikut (hanya yang ada di struk):
+SUBTOTAL <angka>
+DISKON <angka positif>
+PAJAK <angka>
+SERVICE <angka>
+BIAYA LAIN <angka>
+PEMBULATAN <angka, boleh negatif atau positif>
 Baris terakhir:
-TOTAL <total akhir angka bulat tanpa titik/koma>
+TOTAL <total akhir yang dibayar, angka bulat tanpa titik/koma>
 
 Catatan penting:
 - Pastikan angka kuantitas (misal 1 vs 4) dan harga dibaca sesuai gambar asli.

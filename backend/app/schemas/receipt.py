@@ -19,8 +19,17 @@ class ExtractedReceiptPayload(BaseModel):
     store_name: str = Field(default="")
     transaction_date: date | None = None
     items: list[ExtractedItemSchema] = Field(default_factory=list)
+    items_subtotal: Decimal = Field(default=Decimal("0.00"), ge=0)
+    discount_amount: Decimal = Field(default=Decimal("0.00"), ge=0)
+    tax_amount: Decimal = Field(default=Decimal("0.00"), ge=0)
+    service_charge: Decimal = Field(default=Decimal("0.00"), ge=0)
+    other_charges: Decimal = Field(default=Decimal("0.00"), ge=0)
+    rounding_amount: Decimal = Field(default=Decimal("0.00"))
     total_amount: Decimal = Field(default=Decimal("0.00"), ge=0)
     receipt_total: Decimal | None = Field(default=None, ge=0)
+    printed_subtotal: Decimal | None = Field(default=None, ge=0)
+    tax_included: bool = False
+    unidentified_fields: list[str] = Field(default_factory=list)
     needs_user_review: bool = True
     warnings: list[str] = Field(default_factory=list)
 
@@ -58,4 +67,10 @@ class ReceiptConfirmRequest(BaseModel):
     store_name: str = Field(..., min_length=1, max_length=150)
     transaction_date: date
     notes: str | None = None
+    discount_amount: Decimal = Field(default=Decimal("0.00"), ge=0)
+    tax_amount: Decimal = Field(default=Decimal("0.00"), ge=0)
+    service_charge: Decimal = Field(default=Decimal("0.00"), ge=0)
+    other_charges: Decimal = Field(default=Decimal("0.00"), ge=0)
+    rounding_amount: Decimal = Field(default=Decimal("0.00"))
+    tax_included: bool = False
     items: list[ReceiptConfirmItemInput] = Field(..., min_length=1)
