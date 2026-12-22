@@ -89,7 +89,6 @@ flowchart TD
 ---
 
 ## 5. Sequence Diagram: Scan Struk hingga Simpan Transaksi
-
 ```mermaid
 sequenceDiagram
     actor U as Pengguna
@@ -127,15 +126,10 @@ sequenceDiagram
     SVC-->>API: TransactionResponse
     API-->>FE: HTTP 201 Created
 ```
-
 ---
-
 ## 6. Desain Server WebSocket (Node.js + Socket.IO)
-
 Server berjalan terpisah (default port `4000`, dikonfigurasi via `.env`) menggunakan `http` + `socket.io`.
-
 ### 6.1 Daftar Event
-
 | Event | Arah | Payload Contoh | Keterangan |
 | :--- | :--- | :--- | :--- |
 | `connection` | Client → Server | - | Klien terhubung; server menambah `onlineCount` dan menyiarkan `client_connected` & `online_count`. |
